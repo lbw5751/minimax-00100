@@ -4,7 +4,7 @@
 
 用法:
   python3 daily_fetch.py            # 抓数、校验、写 daily.json 及各自数据文件
-  python3 daily_fetch.py --rebuild  # 抓数后重建看板与小程序，并刷新发布包 dist/index.html
+  python3 daily_fetch.py --rebuild  # 抓数后重建看板与小程序，并刷新发布包 dist/（live.html + 自动跳转的 index.html）
 
 自动可抓: 腾讯日线(300日) + 恒指/恒生科技(130日)、东方财富港股通持股(全量)。
 人工字段: 南向逐日净买入 / 全日沽空 -> manual_daily.json；新闻 -> events.json；
@@ -47,6 +47,40 @@ def eastmoney_hold():
         if len(data) < 50:
             break
     return rows
+
+LOADER_HTML = """<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1E33">
+<meta name="robots" content="noindex">
+<title>MINIMAX 盯盘</title>
+<style>html,body{margin:0;height:100%;background:#E9EDF3;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.box{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#1F2328}
+.dot{width:26px;height:26px;border:3px solid #C7D2E4;border-top-color:#3B82F6;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.t{font-size:14px}a{color:#3B82F6;font-size:13px;text-decoration:none}</style></head>
+<body><div class="box"><div class="dot"></div><div class="t">正在加载最新盯盘页…</div><a id="go" href="live.html">没有自动跳转？点这里</a></div>
+<script>
+(function(){
+  var u = 'live.html?v=' + Date.now();
+  var a = document.getElementById('go'); if (a) a.href = u;
+  location.replace(u);
+})();
+</script></body></html>
+"""
+
+
+def write_dist():
+    """发布包：dist/live.html = 真正的小程序页；dist/index.html = 自动跳转页。
+    根网址固定 https://lbw5751.github.io/minimax-00100/ ：每次打开都带新的时间戳跳到 live.html?v=<now>，
+    所以永远拿到最新页面，不用再手动改 ?v= 日期。"""
+    os.makedirs(os.path.join(BASE, "dist"), exist_ok=True)
+    app = open(os.path.join(BASE, "minimax_miniapp.html"), encoding="utf-8").read()
+    open(os.path.join(BASE, "dist", "live.html"), "w", encoding="utf-8").write(app)
+    open(os.path.join(BASE, "dist", "index.html"), "w", encoding="utf-8").write(LOADER_HTML)
+    open(os.path.join(BASE, "dist", ".nojekyll"), "w").write("")
+
 
 def main():
     rebuild = "--rebuild" in sys.argv
@@ -106,9 +140,9 @@ def main():
             r = subprocess.run([sys.executable, script], cwd=BASE)
             if r.returncode != 0:
                 print("✗", script, "失败"); sys.exit(1)
-        shutil.copyfile(os.path.join(BASE, "minimax_miniapp.html"), os.path.join(BASE, "dist", "index.html"))
+        write_dist()
         dash = sorted(glob.glob(os.path.join(BASE, "minimax_dashboard_*.html")))[-1]
-        print("→ 已重建", os.path.basename(dash), "/ minimax_miniapp.html，并刷新 dist/index.html")
+        print("→ 已重建", os.path.basename(dash), "/ minimax_miniapp.html，并刷新 dist/live.html + dist/index.html（自动跳转页）")
 
 if __name__ == "__main__":
     main()

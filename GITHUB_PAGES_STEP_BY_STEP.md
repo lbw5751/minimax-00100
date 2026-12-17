@@ -104,17 +104,17 @@ Your site is live at https://你的用户名.github.io/minimax-00100/
 
 ## 第 5 步：在微信里打开
 
-1. 在网址后面加上 `?v=20261217`（当天的日期），即：
+1. 直接打开根网址，**不用加任何后缀**：
 
 ```
-https://你的用户名.github.io/minimax-00100/?v=20261217
+https://你的用户名.github.io/minimax-00100/
 ```
 
 2. 微信里：**我 → 文件传输助手**，把链接发给自己（或直接发给要看的人）；想让人扫码就搜"草料二维码"之类的把链接转成二维码
 3. 点开链接即可：6 个 Tab（首页 / 行情 / 资金 / 持股 / 沽空 / 信号）都能点，往下能进 100 日 K 线等 5 个详情页
 4. 想收藏：点开后右上角 `…` → 在默认浏览器打开 / 收藏；安卓右上角 `⋮`
 
-**为什么要带 `?v=日期`**：微信会缓存打开过的网页，更新后可能还显示旧内容。把 v 后面的数字换成当天日期（`?v=20261218`）就强制拿最新页面。页面上每天都更新，日期变了就换参数。
+**为什么不用再改 `?v=日期`**：`dist/index.html` 是一个极小的跳转页，每次打开都会带上**当前时间戳**跳到真正的页面 `live.html?v=<毫秒时间戳>`。网址每次都不同，微信缓存自然拦不住——所以收藏/发送的根链接永远是最新数据。
 
 ---
 
@@ -142,7 +142,7 @@ https://你的用户名.github.io/minimax-00100/?v=20261217
 | push 报 `Authentication failed` / `Support for password authentication was removed` | 用了网页密码 | 用 `github_pat_` 令牌当密码；或改用 `git remote set-url origin https://github.com/用户名/仓库.git` 后重试并输入令牌 |
 | push 报 `remote origin already exists` | 已经加过 origin | `git remote remove origin` 后重新 `git remote add origin <url>` |
 | Actions 里 git push 报 403 / 权限不足 | 仓库的 Workflow 权限是只读 | 仓库 Settings → **Actions** → **General** → **Workflow permissions** → 选 **Read and write permissions** → Save → 重新 Run workflow |
-| 微信里看到的还是旧数据 | 微信缓存 | 把网址里的 `?v=20261217` 换成当天日期 |
+| 微信里看到的还是旧数据 | 微信缓存了旧页面 | 关掉页面重新从根链接打开（根页每次都会带新时间戳跳到最新）；仍不行则等 10 分钟后 GitHub Pages 缓存过期 |
 | 国内偶尔打得慢 / 打不开 | github.io 走海外线路 | 刷新几下或在浏览器打开；确实打不开可用备用托管（见下） |
 | Actions 的每日定时没跑 | 仓库 60 天无提交 GitHub 会自动暂停定时任务（我们每天有提交，正常不会触发） | Actions → daily-brief 页面点 **Enable workflow**；或手动 Run workflow |
 
@@ -160,7 +160,7 @@ https://你的用户名.github.io/minimax-00100/?v=20261217
 - [ ] `main` 和 `gh-pages` 两个分支都已在远端
 - [ ] 仓库 Settings → Pages → Source = Deploy from a branch，Branch = gh-pages / (root)，已点 Save
 - [ ] `https://<用户名>.github.io/minimax-00100/` 能打开
-- [ ] 加 `?v=20261217` 在微信里打开成功
+- [ ] 直接打开根网址在微信里成功看到最新数据
 - [ ] Actions 里 daily-brief 运行成功（绿色）
 - [ ] 令牌 `mmx-push` 已删除
 
