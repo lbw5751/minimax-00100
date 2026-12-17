@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """MINIMAX 盯盘看板（数据驱动版）：全部数字来自 brief_data.load()，跨日可自动重建。"""
-import io, base64, datetime as dt
+import io, os, base64, datetime as dt
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -482,6 +482,6 @@ html = f"""<!DOCTYPE html>
     数据说明：行情为腾讯财经日线（前复权，{D['date']} 收盘快照）；成交额/换手率取自日线接口；南向资金为证券时报·数据宝/格隆汇逐日披露的港股通成交净买入（人工字段 manual_daily.json）；沽空金额与比率为 AAStocks 全日数据（截至 16:25，人工字段）；港股通持股为东方财富数据中心（沪深港通持股，T-2）；未平仓空仓、主要股东、股本为人工维护的静态事实；技术指标、均线、关键位、多空信号、涨跌分布均由脚本按数据规则自动计算。缺失字段显示"未获取到"，不估算。图表中红涨绿跌。本看板仅为公开信息整理，不构成投资建议。
   </div>
 </div></body></html>"""
-out = f"/workspace/mmx/minimax_dashboard_{D['date'].replace('-', '')}.html"
+out = os.path.join(B.BASE, "minimax_dashboard_" + D['date'].replace('-', '') + ".html")
 open(out, "w", encoding="utf-8").write(html)
 print("dashboard written", out, len(html))

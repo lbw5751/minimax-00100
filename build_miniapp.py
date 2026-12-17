@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """MINIMAX 盯盘小程序（数据驱动版）：数字/图表/信号/时间线全部来自 brief_data，跨日可自动重建。"""
-import io, base64, json, datetime as dt
+import io, os, base64, json, datetime as dt
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -692,5 +692,5 @@ html = ('<!DOCTYPE html>' +
         '<script>' + JS + '</script></body></html>')
 html = (html.replace('__D10__', D10).replace('__HDATA__', HDATA).replace('__K100__', K100J)
             .replace('__R100__', R100J).replace('__H100__', H100J))
-open('/workspace/mmx/minimax_miniapp.html', 'w', encoding='utf-8').write(html)
+open(os.path.join(B.BASE, 'minimax_miniapp.html'), 'w', encoding='utf-8').write(html)
 print('miniapp written', len(html), D['date'])
