@@ -1,0 +1,40 @@
+name: daily-brief
+
+on:
+  schedule:
+    - cron: "30 9 * * 1-5"     # 17:30 Asia/Shanghai（港股收盘后），周一至周五；节假日由脚本判断后仍会重建"最新交易日"
+  workflow_dispatch:            # 也可以在 Actions 页面手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 抓数 + 重建看板与小程序 + 刷新 dist/index.html
+        run: python3 daily_fetch.py --rebuild
+
+      - name: 提交当日数据与产物回仓库（人工字段/事件也在此被版本化）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "daily update $(TZ=Asia/Shanghai date +%F)" || echo "no changes"
+          git push
+
+      - name: 发布 dist 到 GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages

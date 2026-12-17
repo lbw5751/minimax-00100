@@ -1,0 +1,28 @@
+{
+ "fetched_at": "2026-12-17 21:46:56 +08",
+ "today": "2026-12-17",
+ "latest_trade_date": "2026-12-17",
+ "is_fresh": true,
+ "bar": {
+  "date": "2026-12-17",
+  "open": 205.6,
+  "close": 215.2,
+  "high": 221.2,
+  "low": 205.6,
+  "amt": 44.39,
+  "turn": 7.56,
+  "chg_pct": 5.49,
+  "prev_close": 204.0
+ },
+ "hsgt": {
+  "latest_date": "2026-12-16",
+  "num_wan": 6793.97,
+  "ratio": 19.27,
+  "days_available": 58,
+  "t_minus_2_note": true
+ },
+ "manual_missing": [
+  "short",
+  "sr"
+ ]
+}

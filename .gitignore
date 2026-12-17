@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+# 截图与临时抓取文件（可重新生成）
+*.png
+hsgt_raw.json
+hs200.json
+em.html
+dbpower.html
+sd.js
+k00100.json
+khsi.json
+khstech.json
+k30.json
+k130_hk00100.json

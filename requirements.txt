@@ -1,0 +1,5 @@
+numpy
+matplotlib
+# 可选：仅截图校验用
+# pillow
+# playwright
