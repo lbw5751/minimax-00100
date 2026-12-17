@@ -295,6 +295,50 @@ def load():
         b100=b100, static=STATIC, manual=manual,
     )
 
+FONT_CANDIDATES = [
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-VF.otf.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/STHeiti Medium.ttc",
+    "C:/Windows/Fonts/msyh.ttc",
+    "C:/Windows/Fonts/simhei.ttf",
+]
+FONT_FAMILY = "Noto Sans CJK JP"
+
+
+def setup_font():
+    """注册一个可用的中文字体，返回 font.family 名称。
+    沙箱 / GitHub Actions / 本机没有 Noto CJK 时自动找系统里别的中文字体；
+    都找不到就退回 matplotlib 默认字体（不抛错，只是中文会显示成方框）。"""
+    global FONT_FAMILY
+    import warnings
+    from matplotlib import font_manager as _fm
+
+    for p in FONT_CANDIDATES:
+        if os.path.exists(p):
+            try:
+                _fm.fontManager.addfont(p)
+                FONT_FAMILY = _fm.FontProperties(fname=p).get_name()
+                return FONT_FAMILY
+            except Exception:
+                continue
+
+    for name in ("Noto Sans CJK JP", "Noto Sans CJK SC", "WenQuanYi Zen Hei",
+                 "PingFang SC", "Microsoft YaHei", "SimHei", "Arial Unicode MS"):
+        try:
+            _fm.findfont(_fm.FontProperties(family=name), fallback_to_default=False)
+            FONT_FAMILY = name
+            return FONT_FAMILY
+        except Exception:
+            continue
+
+    warnings.warn("未找到中文字体，图表中文可能显示为方框（Linux 可 apt-get install fonts-noto-cjk）")
+    return FONT_FAMILY
+
+
 if __name__ == "__main__":
     d = load()
     print("date", d["date"], "close", d["c"], "chg", round(d["chg"], 2), "amt", d["amt"], "turn", d["turn"])

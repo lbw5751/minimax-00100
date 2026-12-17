@@ -10,9 +10,7 @@ from matplotlib import font_manager as fm
 import numpy as np
 import brief_data as B
 
-for f in ["/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"]:
-    fm.fontManager.addfont(f)
-plt.rcParams["font.family"] = "Noto Sans CJK JP"
+plt.rcParams["font.family"] = B.setup_font()
 plt.rcParams["axes.unicode_minus"] = False
 INK = "#1F2328"; MUT = "#6B7280"; GRID = "#E8EAEE"; UP = "#D64541"; DN = "#1E9E6E"
 BLUE = "#3B82F6"; GOLD = "#F0A202"; PUR = "#8B5CF6"
