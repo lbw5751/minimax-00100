@@ -8,9 +8,11 @@
 
 1. **想在微信里"点开就看"**：把 `dist/index.html` 传到任意 **HTTPS 静态托管**，链接发微信 / 生成二维码即可，**不需要注册小程序、不需要审核**；要国内稳定 + 能挂公众号菜单，则用**已备案域名 + 腾讯云 COS/CDN**。
 2. **想要"小程序"身份**（可搜索、能加"我的小程序"、能发订阅消息）：注册**微信小程序**，最快是**企业/个体户主体 + 一个页面 web-view 内嵌这个 H5**（业务域名需 ICP 备案并放校验文件）。**个人主体不支持 web-view**，只能原生重写，工作量约为 H5 的 2–4 倍。
-3. **每日更新**：抓数（腾讯日线、东财港股通持股）可以全自动；但**看板里的解读类文案（多空信号、关键位、时间线、明日概率）目前是人工/Agent 写的**。所以要么每个交易日 17:30 **让 Agent 重跑一遍**（今天这套流程已沉淀在记忆 `minimax-daily-brief-workflow`，可直接设 MCode 定时任务），要么先把两份生成脚本改造成"数据层 / 文案层分离"再交给 cron / GitHub Actions 无人值守。
+3. **每日更新**（2026-12-17 已完成改造）：`daily_fetch.py --rebuild` 一条命令即可跨日重建，数字/图表/信号/时间线全部由 `brief_data.py` 从 JSON 现算，**不再有硬编码快照**；人工字段缺失自动显示"未获取到"。自动化已就位：**MCode 定时任务**（每个交易日 17:30）+ **GitHub Actions**（`.github/workflows/daily.yml`，工作日 09:30 UTC）。
 
 > 注：MCode 的 Mini App（`miniapp-creator`，需桌面端）是装在 MCode 客户端里运行的，**不能在微信里打开**，和微信小程序是两个体系，不要混用。
+
+> 2026-12-17 更新：数据/文案分离改造已完成（`brief_data.py`），并用 12/17 实盘数据验证：`python3 daily_fetch.py --rebuild` 生成 `minimax_dashboard_20261217.html` 与 12/17 版小程序，自动同步 `dist/index.html`；当日南向净买入 1.67 亿（连续 11 日、累计 38.64 亿）已补录，沽空全日数据无来源 → 显示"未获取到"。
 
 ---
 
@@ -91,33 +93,11 @@
 
 | 方式 | 做法 | 适用 |
 |---|---|---|
-| **① MCode 定时任务**（当前形态最省事） | 每个交易日 17:30 触发一次任务：按"minimax-daily-brief-workflow"记忆重跑取数→重算→重写文案→覆盖 `dist/index.html`→上传/推送 → 微信链接带新 `?v=` | 文案要保持今天这种质量 |
-| **② GitHub Actions** | 先完成数据/文案分离改造，然后 cron 每天 09:45 UTC（17:45 HKT）跑 `daily_fetch.py` 后自动 commit / 部署 Pages | 长期无人值守、免费 |
+| **① MCode 定时任务**（已建，每个交易日 17:30） | 到点新开会话：抓数 → 补录南向/沽空（搜不到就留空）→ 补新闻 → `daily_fetch.py --rebuild` → 覆盖 `dist/index.html` / git push；搜索能力保证人工字段尽量补齐 | 想每天都有人补人工字段 |
+| **② GitHub Actions**（已写好 `.github/workflows/daily.yml`） | 工作日 09:30 UTC（17:30 HKT）自动跑 `daily_fetch.py --rebuild` → 提交回仓库 → `dist/` 发到 `gh-pages`；只依赖公开接口，无需密钥；仓库 Settings → Pages 选 gh-pages 分支即可得到固定网址 | 无人值守、免费、固定网址 |
 | **③ 云函数 / 本机 cron** | 腾讯云 SCF 定时触发 → 跑脚本 → 写 COS；或自建服务器 crontab | 国内托管、想自己掌控 |
 
-GitHub Actions 骨架（改造完成后启用）：
-
-```yaml
-name: daily-brief
-on:
-  schedule: [{cron: "45 9 * * 1-5"}]   # 17:45 HKT，周一至周五
-  workflow_dispatch:
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.11"}
-      - run: pip install -r requirements.txt   # openpyxl/playwright 可选：只需 matplotlib numpy
-      - run: python3 daily_fetch.py --rebuild --force
-      - run: cp minimax_miniapp.html dist/index.html
-      - uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-      - run: echo "注意：南向/沽空人工字段需在前一天补进 manual_daily.json"
-```
+GitHub Actions 已写成文件，就在仓库里：`.github/workflows/daily.yml`（工作日 09:30 UTC = 17:30 HKT 跑 `daily_fetch.py --rebuild` → commit 回仓库 → 把 `dist/` 发到 `gh-pages` 分支）。启用：推送到 GitHub → Settings → Pages → Source 选 `gh-pages`。
 
 ### 3.3 时间点与节假日
 
@@ -130,17 +110,14 @@ jobs:
 ```bash
 cd /workspace/mmx
 python3 daily_fetch.py             # 抓数 + 交易日与人工字段校验 → daily.json
-python3 daily_fetch.py --rebuild   # 抓数后重建看板与小程序（仅当快照日 = 最新交易日，跨日会拒绝）
-python3 daily_fetch.py --force     # 强制重建（跨日时图表会更新、文案仍是旧日，慎用）
+python3 daily_fetch.py --rebuild   # 抓数后重建看板与小程序，并刷新 dist/index.html
 ```
 
-跨日（例如 12/17）目前会**拒绝重建**并提示原因——这是有意为之：当前 build 脚本里的 KPI 文案、信号、时间线、关键位都是 12/16 快照，强行重建会出现"图表是 12/17、文字还是 12/16"的不一致。请走 ① Agent 重跑，或先做下方的改造。
-
-**要真正无人值守，改造清单**（预计 1–2 天工作量）：
-1. 把 `build_dashboard.py` / `build_miniapp.py` 中所有硬编码数字与文案抽成 `daily.json` 字段（hero 价格、KPI、均线、RSI/ATR/波动率、布林、52周、关键位、事件等）；
-2. 南向 / 沽空 / 未平仓空仓从 `manual_daily.json` 读取并按日追加，缺数据渲染为"数据未获取到"；
-3. 解读类文字改成规则模板或调用模型 API 生成，并在页面保留免责声明；
-4. 定时器 + 部署脚本 + 失败告警（邮件/企微）。
+已完成的数据驱动改造（2026-12-17）：
+- `brief_data.py`：统一计算均线/RSI/ATR/MACD/波动率/布林、近10日与近100日相对表现、连买天数（跨窗口回溯全量交易日）、关键位、多空信号（规则生成）、近100日涨跌分布；所有时序数字来自 JSON，缺失为 None → 页面显示"未获取到"。静态事实（股东、股本、未平仓空仓、IPO 价）集中在 `STATIC`，人工维护。
+- `build_dashboard.py` / `build_miniapp.py`：只负责渲染，不再硬编码数字；输出文件名按最新交易日自动命名。
+- `events.json`：新闻事件（人工维护/Agent 补录）；未填日期自动生成行情摘要（收/涨跌/成交/换手/南向/沽空比率）。
+- 每日仍需人工（或 Agent）补两处：`manual_daily.json` 的 south / short / sr；`events.json` 的新闻。其余全部自动。
 
 ### 3.5 每次更新后的检查清单
 
