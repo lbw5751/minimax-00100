@@ -1,6 +1,8 @@
 name: daily-brief
 
 on:
+  push:
+    branches: [main]          # 任何推到 main 的改动（含人工补录的数据）都自动重建并发布
   schedule:
     - cron: "30 9 * * 1-5"     # 17:30 Asia/Shanghai（港股收盘后），周一至周五；节假日由脚本判断后仍会重建"最新交易日"
   workflow_dispatch:            # 也可以在 Actions 页面手动触发
