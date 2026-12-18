@@ -45,31 +45,31 @@ def _ax(ax):
 
 # ch1: 10日K + 成交额
 i0 = len(D["K"]) - 10
-xs = [r["d"] for r in W]
+xs = list(range(len(W)))   # 交易日序号：等距排列，剔除周末/休市的空档
 fig = plt.figure(figsize=(9.3, 4.7))
 gs = fig.add_gridspec(2, 1, height_ratios=[3, 1], hspace=0.08, left=0.075, right=0.975, top=0.90, bottom=0.10)
 ax = fig.add_subplot(gs[0])
 lastc = D["K"][-2]["c"]
 up_day = max(W, key=lambda r: r["chg"]); dn_day = min(W, key=lambda r: r["chg"])
-for r in W:
+for i, r in enumerate(W):
     up = r["c"] >= r["o"]; col = UP if up else DN
-    ax.vlines(r["d"], r["l"], r["h"], color=col, lw=1.2, zorder=2)
-    ax.add_patch(Rectangle((mdates.date2num(r["d"]) - 0.32, min(r["o"], r["c"])), 0.64,
+    ax.vlines(i, r["l"], r["h"], color=col, lw=1.2, zorder=2)
+    ax.add_patch(Rectangle((i - 0.32, min(r["o"], r["c"])), 0.64,
                            max(abs(r["c"] - r["o"]), 0.4), facecolor=col, edgecolor=col, lw=0.5, zorder=3))
-    ax.text(r["d"], r["h"] + (max(x["h"] for x in W) - min(x["l"] for x in W)) * 0.022,
+    ax.text(i, r["h"] + (max(x["h"] for x in W) - min(x["l"] for x in W)) * 0.022,
             f"{r['chg']:+.1f}%", ha="center", fontsize=7.3, color=(UP if up else DN), fontweight="bold")
 ma5 = D["MA"][5][-10:]; ma10 = D["MA"][10][-10:]
 ax.plot(xs, ma5, color=GOLD, lw=1.3, label=f"MA5 {ma5[-1]:.1f}", zorder=4)
 ax.plot(xs, ma10, color=BLUE, lw=1.3, label=f"MA10 {ma10[-1]:.1f}", zorder=4)
 lo_w = min(r["l"] for r in W); hi_w = max(r["h"] for r in W); pad = (hi_w - lo_w) * 0.08
 ax.set_ylim(lo_w - pad, hi_w + pad * 1.6)
-ax.set_xlim(xs[0] - dt.timedelta(days=0.7), xs[-1] + dt.timedelta(days=0.7))
+ax.set_xlim(-0.7, len(W) - 0.3)
 _ax(ax); ax.tick_params(labelbottom=False)
 ax.set_ylabel("港元", fontsize=8.5, color=MUT)
 ax.set_title(f"近10日股价走势（日K + 均线 + 成交额，截至 {md(d1)}）", fontsize=11, color=INK, loc="left", pad=8, fontweight="bold")
 ax.legend(loc="upper left", fontsize=8, frameon=False, ncol=2)
-ax.scatter([max(W, key=lambda r: r["h"])["d"]], [hi_w], s=16, color=UP, zorder=6)
-ax.scatter([min(W, key=lambda r: r["l"])["d"]], [lo_w], s=16, color=DN, zorder=6)
+ax.scatter([max(range(len(W)), key=lambda k: W[k]["h"])], [hi_w], s=16, color=UP, zorder=6)
+ax.scatter([min(range(len(W)), key=lambda k: W[k]["l"])], [lo_w], s=16, color=DN, zorder=6)
 axv = fig.add_subplot(gs[1], sharex=ax)
 axv.bar(xs, [r["amt"] for r in W], width=0.62, color=[UP if r["c"] >= r["o"] else DN for r in W], alpha=0.72)
 axv.set_ylabel("成交额(亿)", fontsize=8, color=MUT)
@@ -77,10 +77,11 @@ axv.grid(axis="y", color=GRID, lw=0.6); axv.set_axisbelow(True)
 for sp in ["top", "right"]: axv.spines[sp].set_visible(False)
 for sp in ["left", "bottom"]: axv.spines[sp].set_color("#C9CDD4")
 axv.tick_params(colors=MUT, labelsize=7.8)
-axv.xaxis.set_major_locator(mdates.DayLocator(interval=1)); axv.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+axv.set_xticks(xs); axv.set_xticklabels([md(r["date"]) for r in W], fontsize=7.4, color=MUT)
+axv.set_xlim(-0.7, len(W) - 0.3)
 axv.set_ylim(0, max(r["amt"] for r in W) * 1.18)
-for r in W:
-    axv.text(r["d"], r["amt"] + max(x["amt"] for x in W) * 0.03, f"{r['amt']:.1f}", ha="center", fontsize=6.5, color=INK)
+for i, r in enumerate(W):
+    axv.text(i, r["amt"] + max(x["amt"] for x in W) * 0.03, f"{r['amt']:.1f}", ha="center", fontsize=6.5, color=INK)
 ch1 = to_b64(fig)
 
 # ch4: 相对表现（10日）

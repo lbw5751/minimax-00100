@@ -1,8 +1,8 @@
 {
- "fetched_at": "2026-12-17 23:34:08 +08",
- "today": "2026-12-17",
+ "fetched_at": "2026-12-18 08:18:26 +08",
+ "today": "2026-12-18",
  "latest_trade_date": "2026-12-17",
- "is_fresh": true,
+ "is_fresh": false,
  "bar": {
   "date": "2026-12-17",
   "open": 205.6,
@@ -15,9 +15,9 @@
   "prev_close": 204.0
  },
  "hsgt": {
-  "latest_date": "2026-12-16",
-  "num_wan": 6793.97,
-  "ratio": 19.27,
+  "latest_date": "2026-12-17",
+  "num_wan": 6926.6,
+  "ratio": 19.64,
   "days_available": 58,
   "t_minus_2_note": true
  },

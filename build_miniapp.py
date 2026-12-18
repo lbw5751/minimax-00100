@@ -37,27 +37,39 @@ def style(ax, xlab=True):
     ax.tick_params(colors=MUT, labelsize=5.8)
     if not xlab: ax.tick_params(axis="x", labelbottom=False)
 
+def month_ticks(ds, min_gap=4):
+    """交易日等距横轴的月份刻度：每个月第一个交易日的位置与 %m/%d 标签。
+    若起始那个月只剩几天（与下一个刻度距离 < min_gap 个交易日），去掉它以免标签重叠。"""
+    pos, lab, prev = [], [], None
+    for i, d in enumerate(ds):
+        m = d.strftime("%Y-%m")
+        if m != prev:
+            pos.append(i); lab.append(d.strftime("%m/%d")); prev = m
+    while len(pos) > 1 and pos[1] - pos[0] < min_gap:
+        pos.pop(0); lab.pop(0)
+    return pos, lab
+
 # ---------- m1: 10日 K ----------
 fig = plt.figure(figsize=(4.1, 3.05))
 gs = fig.add_gridspec(2, 1, height_ratios=[2.7, 1], hspace=0.10, left=0.085, right=0.985, top=0.94, bottom=0.11)
-ax = fig.add_subplot(gs[0]); xs = [r["d"] for r in W]
-for r in W:
+ax = fig.add_subplot(gs[0]); xs = list(range(len(W)))   # 交易日序号：等距排列，剔除周末/休市空档
+for i, r in enumerate(W):
     up = r["c"] >= r["o"]; col = UP if up else DN
-    ax.vlines(r["d"], r["l"], r["h"], color=col, lw=0.9, zorder=2)
-    ax.add_patch(Rectangle((mdates.date2num(r["d"]) - 0.32, min(r["o"], r["c"])), 0.64,
+    ax.vlines(i, r["l"], r["h"], color=col, lw=0.9, zorder=2)
+    ax.add_patch(Rectangle((i - 0.32, min(r["o"], r["c"])), 0.64,
                            max(abs(r["c"] - r["o"]), 0.4), facecolor=col, edgecolor=col, lw=0.4, zorder=3))
 ax.plot(xs, D["MA"][5][-10:], color=GOLD, lw=1.1, label="MA5 %.1f" % (D["MA"][5][-1] or 0), zorder=4)
 ax.plot(xs, D["MA"][10][-10:], color=BLUE, lw=1.1, label="MA10 %.1f" % (D["MA"][10][-1] or 0), zorder=4)
 lo_w = min(r["l"] for r in W); hi_w = max(r["h"] for r in W); pad = (hi_w - lo_w) * 0.08
 ax.set_ylim(lo_w - pad, hi_w + pad * 1.8)
-ax.set_xlim(xs[0] - dt.timedelta(days=0.7), xs[-1] + dt.timedelta(days=0.7))
+ax.set_xlim(-0.7, len(W) - 0.3)
 style(ax, False); ax.set_ylabel("港元", fontsize=6.8, color=MUT)
 ax.legend(loc="upper left", fontsize=6.2, frameon=False, ncol=2)
 axv = fig.add_subplot(gs[1], sharex=ax)
 axv.bar(xs, [r["amt"] for r in W], width=0.62, color=[UP if r["c"] >= r["o"] else DN for r in W], alpha=0.7)
 axv.set_ylabel("成交额(亿)", fontsize=6.3, color=MUT); style(axv)
 axv.set_ylim(0, max(r["amt"] for r in W) * 1.2)
-axv.xaxis.set_major_locator(mdates.DayLocator(interval=2)); axv.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+axv.set_xticks(xs); axv.set_xticklabels([md(r["date"]) for r in W], fontsize=5.2, color=MUT)
 m1 = to_b64(fig)
 
 # ---------- m2: 南向 10日 ----------
@@ -150,25 +162,26 @@ m6 = to_b64(fig)
 i0 = len(K) - 100
 fig = plt.figure(figsize=(4.1, 2.75))
 gs = fig.add_gridspec(2, 1, height_ratios=[3, 1], hspace=0.08, left=0.085, right=0.985, top=0.94, bottom=0.13)
-ax = fig.add_subplot(gs[0]); xd = [r["d"] for r in W100]
-for r in W100:
+ax = fig.add_subplot(gs[0]); xd = list(range(len(W100)))   # 交易日序号：等距排列
+for i, r in enumerate(W100):
     up = r["c"] >= r["o"]; col = UP if up else DN
-    ax.vlines(r["d"], r["l"], r["h"], color=col, lw=0.45, zorder=2)
-    ax.add_patch(Rectangle((mdates.date2num(r["d"]) - 0.38, min(r["o"], r["c"])), 0.76,
+    ax.vlines(i, r["l"], r["h"], color=col, lw=0.45, zorder=2)
+    ax.add_patch(Rectangle((i - 0.38, min(r["o"], r["c"])), 0.76,
                            max(abs(r["c"] - r["o"]), 0.3), facecolor=col, edgecolor=col, lw=0.25, zorder=3))
 ax.plot(xd, D["MA"][5][-100:], color=GOLD, lw=0.65, label="MA5", zorder=4)
 ax.plot(xd, D["MA"][20][-100:], color=BLUE, lw=0.65, label="MA20", zorder=4)
 ax.plot(xd, D["MA"][60][-100:], color="#8B5CF6", lw=0.65, label="MA60", zorder=4)
 lo1 = D["lo100"]["l"]; hi1 = D["hi100"]["h"]
 ax.set_ylim(lo1 * 0.90, hi1 * 1.12)
-ax.set_xlim(xd[0] - dt.timedelta(days=1), xd[-1] + dt.timedelta(days=1))
+ax.set_xlim(-1.2, len(W100) - 0.2)
 style(ax, False); ax.set_ylabel("港元", fontsize=6.2, color=MUT)
 ax.legend(loc="upper right", fontsize=5.4, frameon=False, ncol=3)
-ax.scatter([D["hi100"]["d"]], [hi1], s=8, color=UP, zorder=6); ax.scatter([D["lo100"]["d"]], [lo1], s=8, color=DN, zorder=6)
+hi_pos = next(i for i, r in enumerate(W100) if r["date"] == D["hi100"]["date"]); lo_pos = next(i for i, r in enumerate(W100) if r["date"] == D["lo100"]["date"])
+ax.scatter([hi_pos], [hi1], s=8, color=UP, zorder=6); ax.scatter([lo_pos], [lo1], s=8, color=DN, zorder=6)
 axv = fig.add_subplot(gs[1], sharex=ax)
 axv.bar(xd, [r["amt"] for r in W100], width=1.0, color=[UP if r["c"] >= r["o"] else DN for r in W100], alpha=0.7)
 axv.set_ylabel("成交额(亿)", fontsize=5.8, color=MUT); style(axv)
-axv.xaxis.set_major_locator(mdates.MonthLocator()); axv.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+tp, tl = month_ticks([r["d"] for r in W100]); axv.set_xticks(tp); axv.set_xticklabels(tl, fontsize=5.4, color=MUT)
 m7 = to_b64(fig)
 
 # ---------- m8: 相对 100日 ----------
@@ -178,19 +191,19 @@ ax.plot(xd, [x["s"] for x in r100], color=UP, lw=1.25, label="00100", zorder=4)
 ax.plot(xd, [x["h"] if x["h"] is not None else np.nan for x in r100], color="#9CA3AF", lw=0.9, label="恒指", zorder=3)
 ax.plot(xd, [x["k"] if x["k"] is not None else np.nan for x in r100], color=BLUE, lw=0.9, label="恒科", zorder=3)
 ax.axhline(0, color="#C9CDD4", lw=0.6)
-style(ax); ax.xaxis.set_major_locator(mdates.MonthLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+style(ax); tp, tl = month_ticks([r["d"] for r in W100]); ax.set_xticks(tp); ax.set_xticklabels(tl, fontsize=5.4, color=MUT)
 ax.legend(loc="upper right", fontsize=5.6, frameon=False, ncol=3)
 m8 = to_b64(fig)
 
 # ---------- m9: 港股通全序列 ----------
 fig, ax = plt.subplots(figsize=(4.1, 2.05)); fig.subplots_adjust(left=0.10, right=0.90, top=0.94, bottom=0.185)
-hd = [dt.datetime.strptime(x["date"], "%Y-%m-%d") for x in HS]; hy = [x["ratio"] for x in HS]
-ax.fill_between(hd, hy, min(hy) * 0.94, color="#D64541", alpha=0.10)
-ax.plot(hd, hy, color="#111827", lw=1.25, zorder=4)
+hdt = [dt.datetime.strptime(x["date"], "%Y-%m-%d") for x in HS]; hx = list(range(len(HS))); hy = [x["ratio"] for x in HS]   # 交易日序号等距
+ax.fill_between(hx, hy, min(hy) * 0.94, color="#D64541", alpha=0.10)
+ax.plot(hx, hy, color="#111827", lw=1.25, zorder=4)
 ax.set_ylim(min(hy) * 0.94, max(hy) * 1.08); ax.set_ylabel("占比(%)", fontsize=6.2, color=MUT)
-style(ax); ax.xaxis.set_major_locator(mdates.MonthLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
-ax.text(hd[-1], hy[-1] * 1.02, "%.2f%%" % hy[-1], fontsize=5.8, color="#111827", ha="right", fontweight="bold")
-ax.text(hd[0], hy[0] * 0.97, "%.2f%%" % hy[0], fontsize=5.4, color="#6B7280", ha="left", va="top")
+style(ax); tp, tl = month_ticks(hdt); ax.set_xticks(tp); ax.set_xticklabels(tl, fontsize=5.4, color=MUT)
+ax.text(hx[-1], hy[-1] * 1.02, "%.2f%%" % hy[-1], fontsize=5.8, color="#111827", ha="right", fontweight="bold")
+ax.text(hx[0], hy[0] * 0.97, "%.2f%%" % hy[0], fontsize=5.4, color="#6B7280", ha="left", va="top")
 m9 = to_b64(fig)
 
 # ---------- JS 数据 ----------
