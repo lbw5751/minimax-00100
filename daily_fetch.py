@@ -25,11 +25,24 @@ def save(name, raw):
     with open(os.path.join(BASE, name), "wb") as f:
         f.write(raw)
 
+HK_FLOAT_SHARES = 271377649  # 00100 港股本（与历史换手率口径一致）
+
 def kline(code, n, fname):
     raw = fetch(f"https://web.ifzq.gtimg.cn/appstock/app/hkfqkline/get?param={code},day,,,{n},qfq")
+    obj = json.loads(raw)
+    node = obj["data"][code]
+    rows = node.get("qfqday") or node.get("day")
+    if code == "hk00100":
+        # 腾讯日线偶发当日换手率字段为 0（如 2026-12-21），用成交量/港股本补齐
+        for r in rows:
+            try:
+                if len(r) > 8 and float(r[7]) == 0 and float(r[5]) > 0:
+                    r[7] = "%.2f" % (float(r[5]) / HK_FLOAT_SHARES * 100)
+            except Exception:
+                pass
+        raw = json.dumps(obj, ensure_ascii=False).encode()
     save(fname, raw)
-    node = json.loads(raw)["data"][code]
-    return node.get("qfqday") or node.get("day")
+    return rows
 
 def eastmoney_hold():
     rows = []
