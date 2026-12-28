@@ -222,6 +222,8 @@ def load():
         bull.append(f"南向连续 {streak_last} 日净买入，区间累计 {streak_sum:.2f} 亿港元（截至 {md(streak_date)}）")
     elif latest_south is not None and latest_south > 0:
         bull.append(f"今日南向净买入 +{latest_south:.2f} 亿港元")
+    elif latest_south is not None and latest_south < 0:
+        bear.append(f"今日南向净卖出 {abs(latest_south):.2f} 亿港元")
     if hlast and hs_ratio_chg5 is not None and hs_ratio_chg5 > 0.2:
         bull.append(f"港股通持股比例 {hlast['ratio']:.2f}%（{md(hlast['date'])}，T-2），较 5 个交易日前 +{hs_ratio_chg5:.2f}pct")
     elif hlast and hs_ratio_chg5 is not None and hs_ratio_chg5 < -0.2:

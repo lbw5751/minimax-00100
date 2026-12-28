@@ -225,7 +225,7 @@ low_pct = (D["l"] / K[-2]["c"] - 1) * 100
 ma_gap5 = (D["c"] / D["MA"][5][-1] - 1) * 100; ma_gap10 = (D["c"] / D["MA"][10][-1] - 1) * 100
 south_vals = [r["south"] for r in W if r["south"] is not None]
 s_other = ("连续 %d 日净买入 · 累计 %.2f 亿" % (D["streak_last"], D["streak_sum"])) if D["streak_last"] else "（无连续净买入记录）"
-south_kpi = ("+%.2f 亿" % D["latest_south"]) if D["latest_south"] is not None else MISS
+south_kpi = ("%+.2f 亿" % D["latest_south"]) if D["latest_south"] is not None else MISS
 south_note = (s_other + "（截至 %s）" % md(D["streak_date"])) if D["latest_south"] is not None else ("%s 未采集（人工字段）；最近有数据日 %s：%s" % (md(d1), md(D["streak_date"]) if D["streak_date"] else "-", s_other))
 short_kpi = ("%.2f 亿" % D["latest_short"]) if D["latest_short"] is not None else MISS
 short_note = ("比率 %.2f%%（前值 %.2f%%）" % (D["latest_sr"], [r["sr"] for r in W if r["sr"] is not None][-2] if len([r for r in W if r["sr"] is not None]) > 1 else 0)) if D["latest_short"] is not None else ("%s 未采集；10日均值 %.2f 亿 / 比率 %.2f%%" % (md(d1), D["avg_short"] or 0, D["avg_sr"] or 0))
@@ -416,7 +416,7 @@ body = f'''
 
   <div class="page" id="p-flow">
     <div class="kpi2" style="margin-top:2px">
-      <div class="kpi"><div class="lab">今日南向净买入</div><div class="num up">{south_kpi}</div><div class="note">{south_note}</div></div>
+      <div class="kpi"><div class="lab">今日南向净买入</div><div class="num {("up" if D["latest_south"] is not None and D["latest_south"] >= 0 else ("down" if D["latest_south"] is not None else ""))}">{south_kpi}</div><div class="note">{south_note}</div></div>
       <div class="kpi"><div class="lab">连续净买入</div><div class="num">{("%d 日" % D["streak_last"]) if D["streak_last"] else "—"}</div><div class="note">累计 {f2(D["streak_sum"])} 亿（截至 {md(D["streak_date"]) if D["streak_date"] else "-"}）</div></div>
     </div>
     <div class="secTitle"><h2>南向资金趋势</h2><span>当日柱 / 累计线</span></div>

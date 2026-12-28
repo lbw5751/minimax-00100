@@ -1,24 +1,24 @@
 {
- "fetched_at": "2026-12-25 18:10:53 +08",
- "today": "2026-12-25",
- "latest_trade_date": "2026-12-24",
- "is_fresh": false,
+ "fetched_at": "2026-12-28 17:37:14 +08",
+ "today": "2026-12-28",
+ "latest_trade_date": "2026-12-28",
+ "is_fresh": true,
  "bar": {
-  "date": "2026-12-24",
-  "open": 254.0,
-  "close": 258.8,
-  "high": 263.8,
-  "low": 249.2,
-  "amt": 44.61,
-  "turn": 6.4,
-  "chg_pct": 7.39,
-  "prev_close": 241.0
+  "date": "2026-12-28",
+  "open": 259.8,
+  "close": 230.0,
+  "high": 269.6,
+  "low": 218.2,
+  "amt": 97.9,
+  "turn": 14.66,
+  "chg_pct": -11.13,
+  "prev_close": 258.8
  },
  "hsgt": {
   "latest_date": "2026-12-24",
   "num_wan": 7348.97,
   "ratio": 20.84,
-  "days_available": 59,
+  "days_available": 58,
   "t_minus_2_note": true
  },
  "manual_missing": []

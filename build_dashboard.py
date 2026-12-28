@@ -241,7 +241,7 @@ for i, x in enumerate(H10):
       <td class="mono {'up' if x['chg'] >= 0 else 'down'}">{x['chg']:+.2f}%</td></tr>"""
 
 # ---------- derived text ----------
-south_kpi = (f'<div class="val up">+{D["latest_south"]:.2f} 亿</div><div class="note">'
+south_kpi = (f'<div class="val {"up" if D["latest_south"] >= 0 else "down"}">{D["latest_south"]:+.2f} 亿</div><div class="note">'
              f'{"连续 %d 日净买入，累计 %.2f 亿港元" % (D["streak_last"], D["streak_sum"]) if D["streak_last"] else "当日港股通成交净买入"}'
              f'</div>') if D["latest_south"] is not None else (
     f'<div class="val" style="color:#9CA3AF">{miss}</div><div class="note">{md(d1)} 南向净买入未采集到（人工字段）；最近有数据日 '
