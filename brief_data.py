@@ -188,7 +188,7 @@ def load():
         txt = "；".join(ev_map[d]) if d in ev_map else None
         if not txt:
             parts = [f"收 {r['c']:.2f}（{r['chg']:+.2f}%）", f"成交 {r['amt']:.2f} 亿", f"换手 {r['turn']:.2f}%"]
-            parts.append(f"南向 {('+' + format(r['south'], '.2f') + ' 亿') if r['south'] is not None else '数据未获取到'}")
+            parts.append(f"南向 {(format(r['south'], '+.2f') + ' 亿') if r['south'] is not None else '数据未获取到'}")
             parts.append(f"沽空比率 {(format(r['sr'], '.2f') + '%') if r['sr'] is not None else '数据未获取到'}")
             txt = " · ".join(parts) + "（自动摘要）"
         timeline.append(dict(d=d, text=txt, auto=d not in ev_map))
