@@ -1,8 +1,8 @@
 {
- "fetched_at": "2026-12-31 18:11:30 +08",
- "today": "2026-12-31",
+ "fetched_at": "2027-01-01 18:12:16 +08",
+ "today": "2027-01-01",
  "latest_trade_date": "2026-12-31",
- "is_fresh": true,
+ "is_fresh": false,
  "bar": {
   "date": "2026-12-31",
   "open": 195.0,
@@ -15,10 +15,10 @@
   "prev_close": 191.0
  },
  "hsgt": {
-  "latest_date": "2026-12-30",
+  "latest_date": "2026-12-31",
   "num_wan": 7672.96,
   "ratio": 21.76,
-  "days_available": 59,
+  "days_available": 60,
   "t_minus_2_note": true
  },
  "manual_missing": []
